@@ -60,17 +60,34 @@ cask "vmware-fusion@13.5.2" do
   binary "#{appdir}/VMware Fusion.app/Contents/Library/ntfsls"
   binary "#{appdir}/VMware Fusion.app/Contents/Library/ntfsresize"
 
-  # Legacy flight blocks: `*_steps` blocks don't exist in Homebrew 5.0.x (macOS 12)
-  postflight do # rubocop:disable Cask/InstallSteps
-    system_command "#{appdir}/VMware Fusion.app/Contents/Library/Initialize VMware Fusion.tool",
-                   args:         ["set"],
-                   sudo:         true,
-                   sudo_as_root: true
-  end
+  # `*_steps` blocks don't exist in Homebrew 5.0.x (macOS 12), and current
+  # Homebrew deprecates the legacy flight blocks, so pick one at load time.
+  # `method_defined?` (not `respond_to?`): Homebrew 5.0.x's cask DSL defines
+  # `respond_to_missing?` as always true.
+  if self.class.method_defined?(:postflight_steps)
+    postflight_steps do
+      run "VMware Fusion.app/Contents/Library/Initialize VMware Fusion.tool",
+          base: :appdir,
+          args: ["set"],
+          sudo: true
+    end
 
-  # Legacy flight blocks: `*_steps` blocks don't exist in Homebrew 5.0.x (macOS 12)
-  uninstall_preflight do # rubocop:disable Cask/InstallSteps
-    set_ownership "#{appdir}/VMware Fusion.app"
+    uninstall_preflight_steps do
+      set_ownership "VMware Fusion.app", base: :appdir
+    end
+  else
+    # Legacy flight block for Homebrew 5.0.x (macOS 12), which lacks `postflight_steps`
+    postflight do # rubocop:disable Cask/InstallSteps
+      system_command "#{appdir}/VMware Fusion.app/Contents/Library/Initialize VMware Fusion.tool",
+                     args:         ["set"],
+                     sudo:         true,
+                     sudo_as_root: true
+    end
+
+    # Legacy flight block for Homebrew 5.0.x (macOS 12), which lacks `uninstall_preflight_steps`
+    uninstall_preflight do # rubocop:disable Cask/InstallSteps
+      set_ownership "#{appdir}/VMware Fusion.app"
+    end
   end
 
   uninstall delete: "/etc/paths.d/com.vmware.fusion.public"
