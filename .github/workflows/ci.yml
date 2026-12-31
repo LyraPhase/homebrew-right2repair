@@ -19,10 +19,10 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [self-hosted-macos-12, macos-13, macos-14]
+        os: [self-hosted-macos-12, macos-15-intel, macos-15]
     steps:
 # Now handled by Homebrew/actions/setup-homebrew
-# See: https://github.com/Homebrew/actions/blob/master/setup-homebrew/main.sh#L207-L242
+# See: https://github.com/Homebrew/actions/blob/main/setup-homebrew/main.sh#L207-L242
 #      - name: Check out code
 #        uses: actions/checkout@v4
       - uses: webfactory/ssh-agent@v0.9.0
@@ -43,7 +43,7 @@ jobs:
 
       - name: Set up Homebrew
         id: set-up-homebrew
-        uses: Homebrew/actions/setup-homebrew@master
+        uses: Homebrew/actions/setup-homebrew@main
 
       - name: Check out Pull Request
         uses: actions/checkout@v4
