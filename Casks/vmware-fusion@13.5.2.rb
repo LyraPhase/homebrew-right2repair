@@ -6,7 +6,11 @@ cask "vmware-fusion@13.5.2" do
   # Reference: https://github.com/Homebrew/homebrew-cask/pull/217370
   # url "https://softwareupdate-prod.broadcom.com/cds/vmw-desktop/fusion/#{version.csv.first}/#{version.csv.second}/universal/core/com.vmware.fusion.zip.tar",
   #     verified: "softwareupdate-prod.broadcom.com/"
-  url "https://web.archive.org/web/20240530065157/https://softwareupdate.vmware.com/cds/vmw-desktop/fusion/#{version.csv.first}/#{version.csv.second}/universal/core/com.vmware.fusion.zip.tar"
+  # `id_` serves the original archived bytes (never the Wayback HTML wrapper).
+  # `user_agent: :fake`: web.archive.org answers HTTP 429 to any User-Agent
+  # containing `curl/`, which Homebrew's default User-Agent always does.
+  url "https://web.archive.org/web/20240530065157id_/https://softwareupdate.vmware.com/cds/vmw-desktop/fusion/#{version.csv.first}/#{version.csv.second}/universal/core/com.vmware.fusion.zip.tar",
+      user_agent: :fake
   name "VMware Fusion"
   desc "Create, manage, and run virtual machines"
   homepage "https://www.vmware.com/products/desktop-hypervisor/workstation-and-fusion"
