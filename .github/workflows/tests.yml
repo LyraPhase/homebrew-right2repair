@@ -62,9 +62,10 @@ jobs:
 
       - run: brew test-bot --only-setup
 
-      # Allow our own tap style overrides
-      - run: |
-          sed -i'' -e '/Style\/DisableCopsWithinSourceCodeDirective:/{n;s/.*Enabled: true/  Enabled: false/;}' "$(brew --repository)"/Library/.rubocop.yml
+      # Allow our own tap style overrides (`# rubocop:disable` directives).
+      # Fails if the patch no longer applies; removes BSD sed's `-e` backup.
+      - name: Allow RuboCop disable directives in this Tap
+        run: make -C '${{ steps.set-up-homebrew.outputs.repository-path }}' allow-rubocop-disable-directives
 
       - run: brew test-bot --only-tap-syntax
 

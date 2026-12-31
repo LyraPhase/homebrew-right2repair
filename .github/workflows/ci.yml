@@ -155,6 +155,10 @@ jobs:
           HOMEBREW_DEVELOPER: 1
           HOMEBREW_NO_SORBET_RUNTIME: 1
         run: make install
+      # Must run after `brew update-reset`, which would revert the patch.
+      # `brew audit` (in `make test`) also runs RuboCop with Homebrew's config.
+      - name: Allow RuboCop disable directives in this Tap
+        run: make allow-rubocop-disable-directives
       - name: Run test & install
         env:
           HOMEBREW_COLOR: 1
