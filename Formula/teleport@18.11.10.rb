@@ -22,6 +22,8 @@ class TeleportAT181110 < Formula
     end
   end
 
+  keg_only :versioned_formula
+
   depends_on "binaryen" => :build
   depends_on "go" => :build
   depends_on "lld" => :build
@@ -32,8 +34,6 @@ class TeleportAT181110 < Formula
   depends_on "rust" => :build
   depends_on "rust-wasm" => :build
   depends_on "libfido2"
-
-  conflicts_with "etsh", because: "both install `tsh` binaries"
 
   resource "wasm-bindgen" do
     url "https://static.crates.io/crates/wasm-bindgen-cli/wasm-bindgen-cli-0.2.122.crate"
