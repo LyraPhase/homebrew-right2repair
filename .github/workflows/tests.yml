@@ -8,12 +8,12 @@ jobs:
   test-bot:
     strategy:
       matrix:
-        os: [ubuntu-latest, self-hosted-macos-12, macos-13, macos-14, macos-latest]
+        os: [ubuntu-latest, self-hosted-macos-12, macos-15-intel, macos-15, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - name: Set up Homebrew
         id: set-up-homebrew
-        uses: Homebrew/actions/setup-homebrew@master
+        uses: Homebrew/actions/setup-homebrew@main
 
       - name: Cache Homebrew Bundler RubyGems
         id: cache
