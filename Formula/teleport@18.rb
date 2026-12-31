@@ -1,4 +1,4 @@
-class TeleportAT181110 < Formula
+class TeleportAT18 < Formula
   desc "Modern SSH server for teams managing distributed infrastructure"
   homepage "https://goteleport.com/"
   # Check https://goteleport.com/download/ for valid versions as some git tags
@@ -11,12 +11,15 @@ class TeleportAT181110 < Formula
   # Teleport first does a commercial release and then has a delayed open-source
   # git tag. Not all tags are marked as GitHub releases so we check that the
   # tag has a corresponding official release version.
+  # Only track the 18.x series (e.g. backported security patches). Read the "18"
+  # list directly instead of via `supportedMajors`, so this keeps working once
+  # upstream drops 18 from its supported majors.
   livecheck do
     url :stable
-    regex(/^v?(\d+(?:\.\d+)+)$/i)
+    regex(/^v?(18(?:\.\d+)+)$/i)
     strategy :git do |tags, regex|
       data = JSON.parse(Homebrew::Livecheck::Strategy.page_content("https://rlz.teleport.sh/versions")[:content])
-      released_versions = data.fetch("supportedMajors", []).flat_map { |major| data.dig("versions", major) }
+      released_versions = data.dig("versions", "18") || []
       tagged_versions = tags.filter_map { |tag| tag[regex, 1] }
       tagged_versions & released_versions
     end

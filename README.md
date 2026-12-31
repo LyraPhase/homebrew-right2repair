@@ -104,9 +104,9 @@ Casks included in this Tap:
 ### Formula
 
 - [`rancher-machine`][rancher-machine] - A maintained fork of `docker-machine`
-- [`teleport@18.11.10`][teleport] - Older 18.x version of `teleport`
+- [`teleport@18`][teleport] - Older 18.x series of `teleport` (currently 18.11.10)
   - Note: Homebrew maintains latest, this versioned formula is "keg-only" (e.g. not linked into `PATH` by default)
-  - To link after installing: `brew link lyraphase/right2repair/teleport@18.11.10`
+  - To link after installing: `brew link lyraphase/right2repair/teleport@18`
 
 ### Upgrading
 
