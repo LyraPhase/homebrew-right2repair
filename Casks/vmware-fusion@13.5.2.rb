@@ -6,8 +6,7 @@ cask "vmware-fusion@13.5.2" do
   # Reference: https://github.com/Homebrew/homebrew-cask/pull/217370
   # url "https://softwareupdate-prod.broadcom.com/cds/vmw-desktop/fusion/#{version.csv.first}/#{version.csv.second}/universal/core/com.vmware.fusion.zip.tar",
   #     verified: "softwareupdate-prod.broadcom.com/"
-  url "https://web.archive.org/web/20240530065157/https://softwareupdate.vmware.com/cds/vmw-desktop/fusion/#{version.csv.first}/#{version.csv.second}/universal/core/com.vmware.fusion.zip.tar",
-      verified: "web.archive.org/"
+  url "https://web.archive.org/web/20240530065157/https://softwareupdate.vmware.com/cds/vmw-desktop/fusion/#{version.csv.first}/#{version.csv.second}/universal/core/com.vmware.fusion.zip.tar"
   name "VMware Fusion"
   desc "Create, manage, and run virtual machines"
   homepage "https://www.vmware.com/products/desktop-hypervisor/workstation-and-fusion"
@@ -17,8 +16,11 @@ cask "vmware-fusion@13.5.2" do
   end
 
   auto_updates true
-  conflicts_with cask: ["vmware-fusion@preview", "vmware-fusion"]
-  depends_on macos: ">= :monterey"
+  conflicts_with cask: [
+    "vmware-fusion",
+    "vmware-fusion@preview",
+  ]
+  depends_on macos: :monterey
   container nested: "com.vmware.fusion.zip"
 
   app "#{staged_path}/payload/VMware Fusion.app"
@@ -58,15 +60,15 @@ cask "vmware-fusion@13.5.2" do
   binary "#{appdir}/VMware Fusion.app/Contents/Library/ntfsls"
   binary "#{appdir}/VMware Fusion.app/Contents/Library/ntfsresize"
 
-  postflight do
-    system_command "#{appdir}/VMware Fusion.app/Contents/Library/Initialize VMware Fusion.tool",
-                   args:         ["set"],
-                   sudo:         true,
-                   sudo_as_root: true
+  postflight_steps do
+    run "VMware Fusion.app/Contents/Library/Initialize VMware Fusion.tool",
+        base: :appdir,
+        args: ["set"],
+        sudo: true
   end
 
-  uninstall_preflight do
-    set_ownership "#{appdir}/VMware Fusion.app"
+  uninstall_preflight_steps do
+    set_ownership "VMware Fusion.app", base: :appdir
   end
 
   uninstall delete: "/etc/paths.d/com.vmware.fusion.public"
