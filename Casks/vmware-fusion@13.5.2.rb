@@ -60,15 +60,17 @@ cask "vmware-fusion@13.5.2" do
   binary "#{appdir}/VMware Fusion.app/Contents/Library/ntfsls"
   binary "#{appdir}/VMware Fusion.app/Contents/Library/ntfsresize"
 
-  postflight_steps do
-    run "VMware Fusion.app/Contents/Library/Initialize VMware Fusion.tool",
-        base: :appdir,
-        args: ["set"],
-        sudo: true
+  # Legacy flight blocks: `*_steps` blocks don't exist in Homebrew 5.0.x (macOS 12)
+  postflight do # rubocop:disable Cask/InstallSteps
+    system_command "#{appdir}/VMware Fusion.app/Contents/Library/Initialize VMware Fusion.tool",
+                   args:         ["set"],
+                   sudo:         true,
+                   sudo_as_root: true
   end
 
-  uninstall_preflight_steps do
-    set_ownership "VMware Fusion.app", base: :appdir
+  # Legacy flight blocks: `*_steps` blocks don't exist in Homebrew 5.0.x (macOS 12)
+  uninstall_preflight do # rubocop:disable Cask/InstallSteps
+    set_ownership "#{appdir}/VMware Fusion.app"
   end
 
   uninstall delete: "/etc/paths.d/com.vmware.fusion.public"
