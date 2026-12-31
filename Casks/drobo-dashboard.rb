@@ -2,16 +2,6 @@ cask "drobo-dashboard" do
   version "3.6.1,115880"
   sha256 "65379a749af92e520d59560c5270e4e29888553f14f29626db90ea89f9e87fab"
 
-  url "https://files.drobo.com/webrelease/dashboard/Drobo-Dashboard-#{version.csv.first}.dmg",
-      verified: "files.drobo.com/webrelease/dashboard/"
-  name "Drobo Dashboard"
-  desc "Management software and drivers for Data Robotics storage devices"
-  homepage "https://web.archive.org/web/20240208020709/https://www.drobo.com/"
-
-  livecheck do
-    skip "No version information available"
-  end
-
   ## Homebrew only supports currently maintained macOS versions
   # depends_on macos: ">= :sierra"
 
@@ -37,6 +27,15 @@ cask "drobo-dashboard" do
                 "/Library/Extensions/DroboTBT.kext",
                 "/Library/Extensions/TrustedDataSCSIDriver.kext",
               ]
+  end
+
+  url "https://files.drobo.com/webrelease/dashboard/Drobo-Dashboard-#{version.csv.first}.dmg"
+  name "Drobo Dashboard"
+  desc "Management software and drivers for Data Robotics storage devices"
+  homepage "https://web.archive.org/web/20240208020709/https://www.drobo.com/"
+
+  livecheck do
+    skip "No version information available"
   end
 
   zap trash: [

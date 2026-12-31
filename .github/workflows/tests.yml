@@ -8,12 +8,12 @@ jobs:
   test-bot:
     strategy:
       matrix:
-        os: [ubuntu-latest, self-hosted-macos-12, macos-13, macos-14, macos-latest]
+        os: [ubuntu-latest, self-hosted-macos-12, macos-15-intel, macos-15, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - name: Set up Homebrew
         id: set-up-homebrew
-        uses: Homebrew/actions/setup-homebrew@master
+        uses: Homebrew/actions/setup-homebrew@main
 
       - name: Cache Homebrew Bundler RubyGems
         id: cache
@@ -62,14 +62,15 @@ jobs:
 
       - run: brew test-bot --only-setup
 
-      # Allow our own tap style overrides
-      - run: |
-          sed -i'' -e '/Style\/DisableCopsWithinSourceCodeDirective:/{n;s/.*Enabled: true/  Enabled: false/;}' "$(brew --repository)"/Library/.rubocop.yml
+      # Allow our own tap style overrides (`# rubocop:disable` directives).
+      # Fails if the patch no longer applies; removes BSD sed's `-e` backup.
+      - name: Allow RuboCop disable directives in this Tap
+        run: make -C '${{ steps.set-up-homebrew.outputs.repository-path }}' allow-rubocop-disable-directives
 
       - run: brew test-bot --only-tap-syntax
 
       - run: |
-          brew test-bot --only-formulae --only-json-tab --skip-recursive-dependents --root-url="https://ghcr.io/v2/LyraPhase/right2repair"
+          brew test-bot --only-formulae --only-json-tab --root-url="https://ghcr.io/v2/LyraPhase/right2repair"
         if: github.event_name == 'pull_request'
 
       - name: Move bottle files

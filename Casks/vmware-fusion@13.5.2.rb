@@ -6,8 +6,11 @@ cask "vmware-fusion@13.5.2" do
   # Reference: https://github.com/Homebrew/homebrew-cask/pull/217370
   # url "https://softwareupdate-prod.broadcom.com/cds/vmw-desktop/fusion/#{version.csv.first}/#{version.csv.second}/universal/core/com.vmware.fusion.zip.tar",
   #     verified: "softwareupdate-prod.broadcom.com/"
-  url "https://web.archive.org/web/20240530065157/https://softwareupdate.vmware.com/cds/vmw-desktop/fusion/#{version.csv.first}/#{version.csv.second}/universal/core/com.vmware.fusion.zip.tar",
-      verified: "web.archive.org/"
+  # `id_` serves the original archived bytes (never the Wayback HTML wrapper).
+  # `user_agent: :fake`: web.archive.org answers HTTP 429 to any User-Agent
+  # containing `curl/`, which Homebrew's default User-Agent always does.
+  url "https://web.archive.org/web/20240530065157id_/https://softwareupdate.vmware.com/cds/vmw-desktop/fusion/#{version.csv.first}/#{version.csv.second}/universal/core/com.vmware.fusion.zip.tar",
+      user_agent: :fake
   name "VMware Fusion"
   desc "Create, manage, and run virtual machines"
   homepage "https://www.vmware.com/products/desktop-hypervisor/workstation-and-fusion"
@@ -17,8 +20,11 @@ cask "vmware-fusion@13.5.2" do
   end
 
   auto_updates true
-  conflicts_with cask: ["vmware-fusion@preview", "vmware-fusion"]
-  depends_on macos: ">= :monterey"
+  conflicts_with cask: [
+    "vmware-fusion",
+    "vmware-fusion@preview",
+  ]
+  depends_on macos: :monterey
   container nested: "com.vmware.fusion.zip"
 
   app "#{staged_path}/payload/VMware Fusion.app"
@@ -58,15 +64,34 @@ cask "vmware-fusion@13.5.2" do
   binary "#{appdir}/VMware Fusion.app/Contents/Library/ntfsls"
   binary "#{appdir}/VMware Fusion.app/Contents/Library/ntfsresize"
 
-  postflight do
-    system_command "#{appdir}/VMware Fusion.app/Contents/Library/Initialize VMware Fusion.tool",
-                   args:         ["set"],
-                   sudo:         true,
-                   sudo_as_root: true
-  end
+  # `*_steps` blocks don't exist in Homebrew 5.0.x (macOS 12), and current
+  # Homebrew deprecates the legacy flight blocks, so pick one at load time.
+  # `method_defined?` (not `respond_to?`): Homebrew 5.0.x's cask DSL defines
+  # `respond_to_missing?` as always true.
+  if self.class.method_defined?(:postflight_steps)
+    postflight_steps do
+      run "VMware Fusion.app/Contents/Library/Initialize VMware Fusion.tool",
+          base: :appdir,
+          args: ["set"],
+          sudo: true
+    end
 
-  uninstall_preflight do
-    set_ownership "#{appdir}/VMware Fusion.app"
+    uninstall_preflight_steps do
+      set_ownership "VMware Fusion.app", base: :appdir
+    end
+  else
+    # Legacy flight block for Homebrew 5.0.x (macOS 12), which lacks `postflight_steps`
+    postflight do # rubocop:disable Cask/InstallSteps
+      system_command "#{appdir}/VMware Fusion.app/Contents/Library/Initialize VMware Fusion.tool",
+                     args:         ["set"],
+                     sudo:         true,
+                     sudo_as_root: true
+    end
+
+    # Legacy flight block for Homebrew 5.0.x (macOS 12), which lacks `uninstall_preflight_steps`
+    uninstall_preflight do # rubocop:disable Cask/InstallSteps
+      set_ownership "#{appdir}/VMware Fusion.app"
+    end
   end
 
   uninstall delete: "/etc/paths.d/com.vmware.fusion.public"
